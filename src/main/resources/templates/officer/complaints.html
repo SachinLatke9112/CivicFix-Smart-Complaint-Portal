@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | CivicFix'">Department Queue | CivicFix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="section">
+    <div class="container animate-in">
+        <div class="page-header">
+            <div>
+                <span class="badge badge-success"
+                      th:text="${department != null ? department.name : 'Department Queue'}">Department</span>
+                <h1 style="margin-top: 0.4rem;">Assigned Complaints Queue</h1>
+                <p style="color: var(--muted);">Only complaints routed to your department appear here.</p>
+            </div>
+            <a th:href="@{/officer/dashboard}" class="btn btn-outline btn-sm">Back to Dashboard</a>
+        </div>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <form th:action="@{/officer/complaints}" method="get" class="filter-bar">
+                <input type="text" name="q" th:value="${query}"
+                       placeholder="Search tracking code, title, or location..." class="filter-grow">
+                <select name="status">
+                    <option value="">All Statuses</option>
+                    <option th:each="s : ${statuses}"
+                            th:value="${s}"
+                            th:text="${s.displayName}"
+                            th:selected="${selectedStatus == s}">Status</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                <a th:href="@{/officer/complaints}" class="btn btn-outline btn-sm">Reset</a>
+            </form>
+        </div>
+
+        <div class="card">
+            <div th:if="${#lists.isEmpty(complaints)}" class="empty-state">
+                <p>No assigned complaints matched your filter.</p>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(complaints)}" class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Tracking ID</th>
+                        <th>Title</th>
+                        <th>Citizen</th>
+                        <th>Location</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Updated</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${complaints}">
+                        <td><span class="code-pill" th:text="${c.trackingCode}">CFX-2026-0001</span></td>
+                        <td style="font-weight: 600;" th:text="${c.title}">Title</td>
+                        <td th:text="${c.citizen.fullName}">Citizen</td>
+                        <td th:text="${c.location}">Location</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' priority-' + ${c.priority.name()}"
+                                  th:text="${c.priority.displayName}">Medium</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' status-' + ${c.status.name()}"
+                                  th:text="${c.status.displayName}">Assigned</span>
+                        </td>
+                        <td th:text="${#temporals.format(c.updatedAt, 'dd MMM yyyy')}">22 Dec 2026</td>
+                        <td>
+                            <a th:href="@{/officer/complaints/{id}(id=${c.id})}" class="btn btn-primary btn-sm">Update</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | CivicFix'">Reports &amp; Analytics | CivicFix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="section">
+    <div class="container animate-in">
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div class="page-header">
+            <div>
+                <h1>Reports &amp; Analytics</h1>
+                <p style="color: var(--muted);">Filter complaints by date range or department and export to CSV (Excel-ready).</p>
+            </div>
+            <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                <a th:href="@{/admin/reports/export(from=${from}, to=${to}, departmentId=${selectedDepartmentId})}"
+                   class="btn btn-primary btn-sm">Download CSV Report</a>
+                <a th:href="@{/admin/dashboard}" class="btn btn-outline btn-sm">Back to Dashboard</a>
+            </div>
+        </div>
+
+        <!-- Report Filter Bar -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+            <form th:action="@{/admin/reports}" method="get" class="filter-bar" style="align-items: flex-end;">
+                <div class="filter-field">
+                    <label for="from" class="form-hint">From Date</label>
+                    <input id="from" type="date" name="from" th:value="${from}">
+                </div>
+                <div class="filter-field">
+                    <label for="to" class="form-hint">To Date</label>
+                    <input id="to" type="date" name="to" th:value="${to}">
+                </div>
+                <div class="filter-field filter-grow">
+                    <label for="departmentId" class="form-hint">Department</label>
+                    <select id="departmentId" name="departmentId" style="width: 100%;">
+                        <option value="">All Departments</option>
+                        <option th:each="d : ${departments}"
+                                th:value="${d.id}"
+                                th:text="${d.name}"
+                                th:selected="${selectedDepartmentId == d.id}">Department</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Generate Report</button>
+                <a th:href="@{/admin/reports}" class="btn btn-outline btn-sm">Reset</a>
+            </form>
+        </div>
+
+        <!-- Summary KPI Cards -->
+        <div class="stats-grid">
+            <div class="stat-card stat-blue">
+                <span class="stat-label">Total Complaints</span>
+                <span class="stat-value" th:text="${summary.totalComplaints}">0</span>
+            </div>
+            <div class="stat-card stat-amber">
+                <span class="stat-label">Open / In Progress</span>
+                <span class="stat-value" th:text="${summary.pendingCount}">0</span>
+            </div>
+            <div class="stat-card stat-green">
+                <span class="stat-label">Resolved</span>
+                <span class="stat-value" th:text="${summary.resolvedCount}">0</span>
+            </div>
+            <div class="stat-card stat-red">
+                <span class="stat-label">Rejected</span>
+                <span class="stat-value" th:text="${summary.rejectedCount}">0</span>
+            </div>
+            <div class="stat-card stat-teal">
+                <span class="stat-label">Resolution Rate</span>
+                <span class="stat-value" th:text="${summary.resolutionRate + '%'}">0%</span>
+            </div>
+        </div>
+
+        <!-- Breakdown Cards -->
+        <div class="grid-2" style="margin-bottom: 1.5rem;">
+            <div class="card">
+                <h2>By Status</h2>
+                <div class="breakdown-list" style="margin-top: 1rem;">
+                    <div class="breakdown-row" th:each="entry : ${summary.byStatus}">
+                        <div class="breakdown-label">
+                            <span th:text="${entry.key}">Status</span>
+                            <strong th:text="${entry.value}">0</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill"
+                                 th:style="'width:' + (${summary.totalComplaints > 0 ? (entry.value * 100.0 / summary.totalComplaints) : 0}) + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>By Department</h2>
+                <div th:if="${#maps.isEmpty(summary.byDepartment)}" class="empty-state">
+                    <p>No data for selected filters.</p>
+                </div>
+                <div th:if="${!#maps.isEmpty(summary.byDepartment)}" class="breakdown-list" style="margin-top: 1rem;">
+                    <div class="breakdown-row" th:each="entry : ${summary.byDepartment}">
+                        <div class="breakdown-label">
+                            <span th:text="${entry.key}">Department</span>
+                            <strong th:text="${entry.value}">0</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill bar-accent"
+                                 th:style="'width:' + (${summary.totalComplaints > 0 ? (entry.value * 100.0 / summary.totalComplaints) : 0}) + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>By Category</h2>
+                <div class="breakdown-list" style="margin-top: 1rem;">
+                    <div class="breakdown-row" th:each="entry : ${summary.byCategory}">
+                        <div class="breakdown-label">
+                            <span th:text="${entry.key}">Category</span>
+                            <strong th:text="${entry.value}">0</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill"
+                                 th:style="'width:' + (${summary.totalComplaints > 0 ? (entry.value * 100.0 / summary.totalComplaints) : 0}) + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>By Priority</h2>
+                <div class="breakdown-list" style="margin-top: 1rem;">
+                    <div class="breakdown-row" th:each="entry : ${summary.byPriority}">
+                        <div class="breakdown-label">
+                            <span th:text="${entry.key}">Priority</span>
+                            <strong th:text="${entry.value}">0</strong>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill bar-accent"
+                                 th:style="'width:' + (${summary.totalComplaints > 0 ? (entry.value * 100.0 / summary.totalComplaints) : 0}) + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Filtered Records Preview -->
+        <div class="card">
+            <div class="page-header" style="margin-bottom: 1rem;">
+                <h2>Included Complaints (<span th:text="${summary.totalComplaints}">0</span>)</h2>
+                <a th:href="@{/admin/reports/export(from=${from}, to=${to}, departmentId=${selectedDepartmentId})}"
+                   class="btn btn-outline btn-sm">Export This List (.csv)</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(summary.complaints)}" class="empty-state">
+                <p>No complaints match the selected date range or department.</p>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(summary.complaints)}" class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Tracking ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Department</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Submitted</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${summary.complaints}">
+                        <td><a th:href="@{/admin/complaints/{id}(id=${c.id})}" class="code-pill" th:text="${c.trackingCode}">CFX-2026-0001</a></td>
+                        <td th:text="${c.title}">Title</td>
+                        <td th:text="${c.category.displayName}">Category</td>
+                        <td th:text="${c.department != null ? c.department.name : 'Unassigned'}">Unassigned</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' priority-' + ${c.priority.name()}"
+                                  th:text="${c.priority.displayName}">Medium</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' status-' + ${c.status.name()}"
+                                  th:text="${c.status.displayName}">Submitted</span>
+                        </td>
+                        <td th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy')}">22 Dec 2026</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | CivicFix'">Submit Complaint | CivicFix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="section">
+    <div class="container animate-in" style="max-width: 760px;">
+        <div class="page-header">
+            <div>
+                <span class="badge badge-info">New Report</span>
+                <h1 style="margin-top: 0.4rem;">Submit a Public Complaint</h1>
+                <p style="color: var(--muted);">Add clear details and an optional photo so our municipal team can resolve it faster.</p>
+            </div>
+            <a th:href="@{/citizen/dashboard}" class="btn btn-outline btn-sm">Back to Dashboard</a>
+        </div>
+
+        <div th:if="${uploadError}" class="alert alert-danger" th:text="${uploadError}"></div>
+
+        <div class="card">
+            <form th:action="@{/citizen/complaints}"
+                  th:object="${complaintForm}"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="form-stack"
+                  novalidate>
+
+                <div class="form-group">
+                    <label for="title">Complaint Title *</label>
+                    <input id="title" type="text" th:field="*{title}"
+                           placeholder="e.g. Large pothole near Main Street bus stop" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select id="category" th:field="*{category}" required>
+                            <option value="">-- Select category --</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat}"
+                                    th:text="${cat.displayName}">Category</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location / Landmark *</label>
+                        <input id="location" type="text" th:field="*{location}"
+                               placeholder="e.g. MG Road, opposite City Library" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="label-row">
+                        <label for="description">Description *</label>
+                        <span id="descCounter" class="form-hint">0 / 2000</span>
+                    </div>
+                    <textarea id="description" th:field="*{description}" rows="5" maxlength="2000"
+                              placeholder="Describe what happened, how severe it is, and when you noticed it..." required></textarea>
+                    <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="photo">Evidence Photo (Optional)</label>
+                    <div id="uploadDropzone" class="upload-dropzone">
+                        <input id="photo" type="file" th:field="*{photo}" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                        <div class="icon-box icon-blue" style="margin: 0 auto 0.25rem;">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                <polyline points="17 8 12 3 7 8"/>
+                                <line x1="12" y1="3" x2="12" y2="15"/>
+                            </svg>
+                        </div>
+                        <strong>Click to browse or drag &amp; drop a photo</strong>
+                        <span>JPG, PNG, or WEBP &bull; Maximum 5 MB</span>
+                    </div>
+                    <span class="field-error" th:if="${#fields.hasErrors('photo')}" th:errors="*{photo}"></span>
+
+                    <div id="photoPreviewWrapper" class="photo-preview" hidden>
+                        <img id="photoPreview" alt="Selected complaint photo preview">
+                        <div class="preview-footer">
+                            <span id="photoPreviewName">Selected file</span>
+                            <button type="button" id="clearPhotoBtn" class="btn btn-danger-outline btn-sm">Remove</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 0.5rem;">
+                    <a th:href="@{/citizen/dashboard}" class="btn btn-outline">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-lg">Submit Complaint</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

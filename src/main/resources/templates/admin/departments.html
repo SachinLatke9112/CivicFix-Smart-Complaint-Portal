@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | CivicFix'">Manage Departments | CivicFix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="section">
+    <div class="container">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="page-header">
+            <div>
+                <h1>Manage Departments</h1>
+                <p style="color: var(--muted);">Add, edit, or toggle municipal departments used for complaint assignment.</p>
+            </div>
+            <a th:href="@{/admin/dashboard}" class="btn btn-outline btn-sm">Back to Dashboard</a>
+        </div>
+
+        <div class="detail-grid" style="grid-template-columns: 1fr 1.6fr;">
+            <!-- Left: Add / Edit Form -->
+            <div class="card">
+                <h2 th:text="${editMode ? 'Edit Department' : 'Add New Department'}">Add New Department</h2>
+
+                <form th:action="${editMode} ? @{/admin/departments/{id}(id=${departmentForm.id})} : @{/admin/departments}"
+                      th:object="${departmentForm}"
+                      method="post"
+                      class="form-stack"
+                      style="margin-top: 1rem;"
+                      novalidate>
+
+                    <div class="form-group">
+                        <label for="name">Department Name *</label>
+                        <input id="name" type="text" th:field="*{name}" placeholder="e.g. Traffic Control" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contactEmail">Contact Email</label>
+                        <input id="contactEmail" type="email" th:field="*{contactEmail}" placeholder="dept@civicfix.local">
+                        <span class="field-error" th:if="${#fields.hasErrors('contactEmail')}" th:errors="*{contactEmail}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" th:field="*{description}" rows="3"
+                                  placeholder="What types of civic issues does this department handle?"></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                    </div>
+
+                    <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                        <button type="submit" class="btn btn-primary"
+                                th:text="${editMode ? 'Save Changes' : 'Add Department'}">Add Department</button>
+                        <a th:if="${editMode}" th:href="@{/admin/departments}" class="btn btn-outline">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right: Departments List -->
+            <div class="card">
+                <h2>All Departments (<span th:text="${#lists.size(departments)}">0</span>)</h2>
+
+                <div th:if="${#lists.isEmpty(departments)}" class="empty-state">
+                    <p>No departments added yet.</p>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(departments)}" class="table-wrapper" style="margin-top: 1rem;">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Contact Email</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="d : ${departments}">
+                            <td>
+                                <strong th:text="${d.name}">Department</strong>
+                                <div class="form-hint" th:if="${d.description != null}" th:text="${d.description}">Description</div>
+                            </td>
+                            <td th:text="${d.contactEmail != null ? d.contactEmail : '—'}">email</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${d.active ? 'badge-success' : 'badge-neutral'}"
+                                      th:text="${d.active ? 'Active' : 'Inactive'}">Active</span>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                                    <a th:href="@{/admin/complaints(departmentId=${d.id})}" class="btn btn-outline btn-sm">Queue</a>
+                                    <a th:href="@{/admin/departments/{id}/edit(id=${d.id})}" class="btn btn-outline btn-sm">Edit</a>
+                                    <form th:action="@{/admin/departments/{id}/toggle(id=${d.id})}"
+                                          method="post"
+                                          class="inline-form"
+                                          th:attr="data-confirm=${d.active ? 'Deactivate this department? Existing complaints will remain linked.' : null}">
+                                        <button type="submit" class="btn btn-outline btn-sm"
+                                                th:text="${d.active ? 'Deactivate' : 'Activate'}">Deactivate</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

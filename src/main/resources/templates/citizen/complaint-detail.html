@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | CivicFix'">Complaint Details | CivicFix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="section">
+    <div class="container animate-in">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="page-header">
+            <div>
+                <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+                    <span class="code-pill copy-code" th:text="${complaint.trackingCode}">CFX-2026-0001</span>
+                    <span class="badge"
+                          th:classappend="' status-' + ${complaint.status.name()}"
+                          th:text="${complaint.status.displayName}">Submitted</span>
+                    <span class="badge"
+                          th:classappend="' priority-' + ${complaint.priority.name()}"
+                          th:text="'Priority: ' + ${complaint.priority.displayName}">Medium</span>
+                </div>
+                <h1 style="margin-top: 0.6rem;" th:text="${complaint.title}">Complaint Title</h1>
+            </div>
+            <a th:href="@{/citizen/complaints}" class="btn btn-outline btn-sm">Back to My Complaints</a>
+        </div>
+
+        <!-- Visual Progress Stepper -->
+        <div class="card stepper-card" th:if="${complaint.status.name() != 'REJECTED'}"
+             th:with="stepIndex=${complaint.status.name() == 'SUBMITTED' ? 1 : (complaint.status.name() == 'UNDER_REVIEW' ? 2 : (complaint.status.name() == 'ASSIGNED' ? 3 : (complaint.status.name() == 'IN_PROGRESS' ? 4 : 5)))}">
+            <div class="stepper">
+                <div class="stepper-step" th:classappend="${stepIndex > 1 ? 'done' : (stepIndex == 1 ? 'active' : '')}">
+                    <div class="stepper-circle" th:text="${stepIndex > 1 ? '✓' : '1'}">1</div>
+                    <span class="stepper-label">Submitted</span>
+                </div>
+                <div class="stepper-step" th:classappend="${stepIndex > 2 ? 'done' : (stepIndex == 2 ? 'active' : '')}">
+                    <div class="stepper-circle" th:text="${stepIndex > 2 ? '✓' : '2'}">2</div>
+                    <span class="stepper-label">Under Review</span>
+                </div>
+                <div class="stepper-step" th:classappend="${stepIndex > 3 ? 'done' : (stepIndex == 3 ? 'active' : '')}">
+                    <div class="stepper-circle" th:text="${stepIndex > 3 ? '✓' : '3'}">3</div>
+                    <span class="stepper-label">Assigned</span>
+                </div>
+                <div class="stepper-step" th:classappend="${stepIndex > 4 ? 'done' : (stepIndex == 4 ? 'active' : '')}">
+                    <div class="stepper-circle" th:text="${stepIndex > 4 ? '✓' : '4'}">4</div>
+                    <span class="stepper-label">In Progress</span>
+                </div>
+                <div class="stepper-step" th:classappend="${stepIndex == 5 ? 'done' : ''}">
+                    <div class="stepper-circle" th:text="${stepIndex == 5 ? '✓' : '5'}">5</div>
+                    <span class="stepper-label">Resolved</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-danger" data-static="true" th:if="${complaint.status.name() == 'REJECTED'}">
+            This complaint has been marked as <strong>Rejected</strong>. Please check the timeline remarks below for details.
+        </div>
+
+        <div class="detail-grid">
+            <!-- Left column: Complaint details + photo -->
+            <div class="card">
+                <h2>Complaint Information</h2>
+                <div class="meta-grid" style="margin-top: 1rem;">
+                    <div>
+                        <span class="meta-label">Category</span>
+                        <p th:text="${complaint.category.displayName}">Roads</p>
+                    </div>
+                    <div>
+                        <span class="meta-label">Assigned Department</span>
+                        <p th:text="${complaint.department != null ? complaint.department.name : 'Pending Assignment'}">Pending</p>
+                    </div>
+                    <div>
+                        <span class="meta-label">Location</span>
+                        <p th:text="${complaint.location}">Main Street</p>
+                    </div>
+                    <div>
+                        <span class="meta-label">Submitted On</span>
+                        <p th:text="${#temporals.format(complaint.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</p>
+                    </div>
+                    <div th:if="${complaint.resolvedAt != null}">
+                        <span class="meta-label">Resolved On</span>
+                        <p th:text="${#temporals.format(complaint.resolvedAt, 'dd MMM yyyy, hh:mm a')}">Date</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <span class="meta-label">Description</span>
+                    <p style="margin-top: 0.35rem; white-space: pre-line; color: var(--text-secondary);" th:text="${complaint.description}">Full description here.</p>
+                </div>
+
+                <div th:if="${complaint.photoFilename != null}" style="margin-top: 1.5rem;">
+                    <span class="meta-label">Evidence Photo</span>
+                    <div class="detail-photo">
+                        <a th:href="@{'/uploads/complaints/' + ${complaint.photoFilename}}" target="_blank" rel="noopener">
+                            <img th:src="@{'/uploads/complaints/' + ${complaint.photoFilename}}" alt="Uploaded complaint evidence photo">
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right column: Status History Timeline -->
+            <div class="card">
+                <h2>Tracking Timeline</h2>
+                <p style="color: var(--muted); font-size: 0.88rem; margin-top: 0.25rem;">
+                    Every status update and remark is logged permanently.
+                </p>
+
+                <ol class="timeline" style="margin-top: 1.25rem;">
+                    <li class="timeline-item" th:each="h : ${history}">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-content">
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                <span th:if="${h.oldStatus != null}" class="timeline-transition">
+                                    <span th:text="${h.oldStatus.displayName}">Old</span> &rarr;
+                                </span>
+                                <span class="badge"
+                                      th:classappend="' status-' + ${h.newStatus.name()}"
+                                      th:text="${h.newStatus.displayName}">Submitted</span>
+                            </div>
+                            <p class="timeline-remark"
+                               th:text="${h.remark != null && !h.remark.isBlank() ? h.remark : 'Status updated.'}">
+                                Remark text
+                            </p>
+                            <span class="timeline-meta">
+                                By <strong th:text="${h.changedBy.fullName}">User</strong>
+                                &bull;
+                                <span th:text="${#temporals.format(h.changedAt, 'dd MMM yyyy, hh:mm a')}">Time</span>
+                            </span>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

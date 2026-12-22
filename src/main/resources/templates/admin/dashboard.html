@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | CivicFix'">Admin Dashboard | CivicFix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="section">
+    <div class="container animate-in">
+        <div class="page-header">
+            <div>
+                <span class="badge badge-warning">
+                    <span class="live-dot" style="width: 6px; height: 6px;" aria-hidden="true"></span>
+                    Administrator Command Center
+                </span>
+                <h1 style="margin-top: 0.45rem;">Admin Dashboard</h1>
+                <p style="color: var(--muted);">
+                    Signed in as <strong th:text="${currentUser.fullName}">Admin</strong> &bull; Live municipal operations overview.
+                </p>
+            </div>
+            <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                <a th:href="@{/admin/complaints}" class="btn btn-primary btn-sm">View All Complaints</a>
+                <a th:href="@{/admin/departments}" class="btn btn-outline btn-sm">Departments</a>
+                <a th:href="@{/admin/officers}" class="btn btn-outline btn-sm">Officers</a>
+                <a th:href="@{/admin/reports}" class="btn btn-teal btn-sm">Reports &amp; CSV</a>
+            </div>
+        </div>
+
+        <!-- Summary KPI Cards -->
+        <div class="stats-grid">
+            <div class="stat-card stat-blue">
+                <div class="stat-top">
+                    <span class="stat-label">Total Complaints</span>
+                    <span class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                    </span>
+                </div>
+                <span class="stat-value" th:text="${stats.total}">0</span>
+            </div>
+
+            <div class="stat-card stat-violet">
+                <div class="stat-top">
+                    <span class="stat-label">New / Under Review</span>
+                    <span class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+                    </span>
+                </div>
+                <span class="stat-value" th:text="${stats.submitted}">0</span>
+            </div>
+
+            <div class="stat-card stat-amber">
+                <div class="stat-top">
+                    <span class="stat-label">Assigned / Active</span>
+                    <span class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/></svg>
+                    </span>
+                </div>
+                <span class="stat-value" th:text="${stats.inProgress}">0</span>
+            </div>
+
+            <div class="stat-card stat-green">
+                <div class="stat-top">
+                    <span class="stat-label">Resolved</span>
+                    <span class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                    </span>
+                </div>
+                <span class="stat-value" th:text="${stats.resolved}">0</span>
+            </div>
+
+            <div class="stat-card stat-blue">
+                <div class="stat-top">
+                    <span class="stat-label">Registered Citizens</span>
+                    <span class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 19c0-3 3-5 7-5s7 2 7 5"/><path d="M17 8.5a3 3 0 1 1 0 6M22 19c0-2.4-2-4-4.5-4.4"/></svg>
+                    </span>
+                </div>
+                <span class="stat-value" th:text="${stats.citizens}">0</span>
+            </div>
+
+            <div class="stat-card stat-teal">
+                <div class="stat-top">
+                    <span class="stat-label">Active Departments</span>
+                    <span class="stat-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h6M9 13h6M9 17h6"/></svg>
+                    </span>
+                </div>
+                <span class="stat-value" th:text="${stats.activeDepartments}">0</span>
+            </div>
+        </div>
+
+        <!-- Recent Complaints Table -->
+        <div class="card">
+            <div class="page-header" style="margin-bottom: 1rem;">
+                <h2>Recent Complaints</h2>
+                <a th:href="@{/admin/complaints}" class="btn btn-outline btn-sm">See All</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(recentComplaints)}" class="empty-state">
+                <p>No complaints have been submitted yet.</p>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(recentComplaints)}" class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Tracking ID</th>
+                        <th>Title</th>
+                        <th>Citizen</th>
+                        <th>Category</th>
+                        <th>Department</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${recentComplaints}">
+                        <td><span class="code-pill" th:text="${c.trackingCode}">CFX-2026-0001</span></td>
+                        <td style="font-weight: 600;" th:text="${c.title}">Title</td>
+                        <td th:text="${c.citizen.fullName}">Citizen</td>
+                        <td th:text="${c.category.displayName}">Category</td>
+                        <td th:text="${c.department != null ? c.department.name : 'Unassigned'}">Unassigned</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' priority-' + ${c.priority.name()}"
+                                  th:text="${c.priority.displayName}">Medium</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="' status-' + ${c.status.name()}"
+                                  th:text="${c.status.displayName}">Submitted</span>
+                        </td>
+                        <td>
+                            <a th:href="@{/admin/complaints/{id}(id=${c.id})}" class="btn btn-primary btn-sm">Manage</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

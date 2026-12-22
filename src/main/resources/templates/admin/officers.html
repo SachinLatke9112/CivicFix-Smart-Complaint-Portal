@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | CivicFix'">Department Officers | CivicFix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="section">
+    <div class="container animate-in">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+
+        <div class="page-header">
+            <div>
+                <span class="badge badge-info">Role Management</span>
+                <h1 style="margin-top: 0.4rem;">Department Officers</h1>
+                <p style="color: var(--muted);">Create login accounts for each department so officers see only their own assigned complaints.</p>
+            </div>
+            <a th:href="@{/admin/dashboard}" class="btn btn-outline btn-sm">Back to Dashboard</a>
+        </div>
+
+        <div class="detail-grid" style="grid-template-columns: 1fr 1.6fr;">
+            <!-- Left: Create Officer Form -->
+            <div class="card">
+                <h2>Add Department Officer</h2>
+                <p style="margin-top: 0.25rem; font-size: 0.88rem;">Share the email and temporary password securely with the officer.</p>
+
+                <form th:action="@{/admin/officers}"
+                      th:object="${officerForm}"
+                      method="post"
+                      class="form-stack"
+                      style="margin-top: 1.15rem;"
+                      novalidate>
+
+                    <div class="form-group">
+                        <label for="fullName">Officer Name *</label>
+                        <input id="fullName" type="text" th:field="*{fullName}" placeholder="e.g. Traffic Inspector Raj" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="departmentId">Assigned Department *</label>
+                        <select id="departmentId" th:field="*{departmentId}" required>
+                            <option value="">-- Select department --</option>
+                            <option th:each="d : ${departments}"
+                                    th:value="${d.id}"
+                                    th:text="${d.name}">Department</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('departmentId')}" th:errors="*{departmentId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Login Email *</label>
+                        <input id="email" type="email" th:field="*{email}" placeholder="traffic@civicfix.local" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Phone (Optional)</label>
+                        <input id="phone" type="tel" th:field="*{phone}" placeholder="9876543210">
+                        <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Temporary Password *</label>
+                        <div class="password-wrap">
+                            <input id="password" type="password" th:field="*{password}" placeholder="At least 6 characters" required>
+                            <button type="button" class="password-toggle" data-toggle-password="password">Show</button>
+                        </div>
+                        <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block">Create Officer Account</button>
+                </form>
+            </div>
+
+            <!-- Right: Officers Table -->
+            <div class="card">
+                <h2>All Officers (<span th:text="${#lists.size(officers)}">0</span>)</h2>
+
+                <div th:if="${#lists.isEmpty(officers)}" class="empty-state">
+                    <p>No department officers created yet. Add one on the left to test the Officer Portal!</p>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(officers)}" class="table-wrapper" style="margin-top: 1rem;">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Officer</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="o : ${officers}">
+                            <td>
+                                <strong th:text="${o.fullName}">Name</strong>
+                                <div class="form-hint" th:text="${o.email}">email</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-info"
+                                      th:text="${o.department != null ? o.department.name : 'Unassigned'}">Department</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${o.enabled ? 'badge-success' : 'badge-neutral'}"
+                                      th:text="${o.enabled ? 'Active' : 'Disabled'}">Active</span>
+                            </td>
+                            <td>
+                                <form th:action="@{/admin/officers/{id}/toggle(id=${o.id})}"
+                                      method="post"
+                                      class="inline-form"
+                                      th:attr="data-confirm=${o.enabled ? 'Disable login for this officer?' : null}">
+                                    <button type="submit" class="btn btn-outline btn-sm"
+                                            th:text="${o.enabled ? 'Disable' : 'Enable'}">Disable</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>

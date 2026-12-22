@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="navbar" class="site-header">
+    <div class="container nav-wrapper">
+        <a th:href="@{/}" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L4 5v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V5l-8-3z"/>
+                    <path d="M9 12l2 2 4-4"/>
+                </svg>
+            </span>
+            <span>CivicFix</span>
+            <span class="brand-tag">Smart City</span>
+        </a>
+
+        <button type="button" id="navToggle" class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M3 6h18M3 12h18M3 18h18"/>
+            </svg>
+        </button>
+
+        <nav id="navLinks" class="nav-links">
+            <a th:href="@{/}" class="nav-link">Home</a>
+
+            <!-- Anonymous Links -->
+            <a sec:authorize="isAnonymous()" th:href="@{/#how-it-works}" class="nav-link">How It Works</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/#categories}" class="nav-link">Categories</a>
+            <span sec:authorize="isAnonymous()" class="nav-divider"></span>
+            <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline btn-sm">Login</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-primary btn-sm">Register</a>
+
+            <!-- Citizen Links -->
+            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/citizen/dashboard}" class="nav-link">Dashboard</a>
+            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/citizen/complaints}" class="nav-link">My Complaints</a>
+            <span sec:authorize="hasRole('CITIZEN')" class="nav-divider"></span>
+            <a sec:authorize="hasRole('CITIZEN')" th:href="@{/citizen/complaints/new}" class="btn btn-primary btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Report Issue
+            </a>
+
+            <!-- Officer Links -->
+            <a sec:authorize="hasRole('OFFICER')" th:href="@{/officer/dashboard}" class="nav-link">Dashboard</a>
+            <a sec:authorize="hasRole('OFFICER')" th:href="@{/officer/complaints}" class="nav-link">Department Queue</a>
+            <span sec:authorize="hasRole('OFFICER')" class="nav-divider"></span>
+
+            <!-- Admin Links -->
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/complaints}" class="nav-link">Complaints</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/departments}" class="nav-link">Departments</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/officers}" class="nav-link">Officers</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/reports}" class="nav-link">Reports</a>
+            <span sec:authorize="hasRole('ADMIN')" class="nav-divider"></span>
+
+            <!-- Logout (CSRF-safe POST) -->
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="inline-form">
+                <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+            </form>
+        </nav>
+    </div>
+</header>
+</body>
+</html>

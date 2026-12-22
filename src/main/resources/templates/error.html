@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error | CivicFix</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/header :: navbar}"></div>
+
+<main class="auth-section">
+    <div class="auth-card" style="text-align: center; max-width: 500px;">
+        <div class="error-code"
+             th:text="${statusCode != null ? statusCode : (status != null ? status : 500)}">404</div>
+
+        <h1 th:text="${errorTitle != null ? errorTitle : (status == 403 ? 'Access Denied' : (status == 404 ? 'Page Not Found' : 'Something Went Wrong'))}">
+            Page Not Found
+        </h1>
+
+        <p class="subtitle" style="margin-top: 0.5rem;"
+           th:text="${errorMessage != null ? errorMessage : (status == 403 ? 'You do not have permission to view this page.' : 'We could not find the page you requested.')}">
+            We could not find the page you requested.
+        </p>
+
+        <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
+            <a th:href="@{/}" class="btn btn-primary">Go Home</a>
+            <a th:href="@{/dashboard}" class="btn btn-outline">My Dashboard</a>
+        </div>
+    </div>
+</main>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+</body>
+</html>
